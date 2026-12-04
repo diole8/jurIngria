@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал заявок «Ингрия» — Ремонт и обслуживание домофонов</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='60' cy='60' r='58'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23dc2626'/%3E%3Ccircle cx='60' cy='60' r='47' fill='%23ffffff'/%3E%3Cpath d='M33 36 L68 25 L85 33 L82 52 L48 63 L31 53 Z' fill='%230f172a'/%3E%3Crect x='33' y='39' width='22' height='19' rx='2' fill='%23ffffff' stroke='%230f172a' stroke-width='2.5'/%3E%3Ccircle cx='44' cy='48.5' r='5.5' fill='%230f172a'/%3E%3Ccircle cx='42.5' cy='47' r='1.8' fill='%23ffffff'/%3E%3Cpath d='M68 55 L93 55 L93 47 L99 47 L99 69 L93 69 L93 61 L68 61 Z' fill='%230f172a'/%3E%3Ctext x='60' y='79' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='14' fill='%230f172a'%3E%D0%92%D0%98%D0%94%D0%95%D0%9E%3C/text%3E%3Ctext x='60' y='94' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='13' fill='%230f172a'%3E%D0%94%D0%9E%D0%9C%D0%9E%D0%92%D0%9E%D0%99%3C/text%3E%3C/g%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/journal.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        #settingsTabs .settings-tab-btn.active-settings-tab,
+        #settingsTabs .settings-tab-btn.border-blue-600 {
+            background-color: #2563eb !important;
+            color: #fff !important;
+            border-bottom-color: transparent !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        #settingsTabs .settings-tab-btn.active-settings-tab i,
+        #settingsTabs .settings-tab-btn.border-blue-600 i { color: #fff !important; }
+        .journal-table { table-layout: auto; width: 100%; }
+        .journal-table th, .journal-table td { padding-left: .5rem !important; padding-right: .5rem !important; word-break: break-word; }
+        .journal-table select { padding-left: .45rem !important; padding-right: 1.35rem !important; font-size: .75rem !important; max-width: 132px; }
+        .journal-table td:last-child { white-space: nowrap; }
+        .journal-table td:last-child button { padding: .3rem .4rem !important; }
+        @media (max-width: 767px) {
+            body { overflow-x: hidden; }
+            #exportDropdownWrapper, #headerPrintSelectedBtn, #selectedRowsFooterBar, #mobileSettingsBtn { display: none !important; }
+            #mobileTopMenuCollapse { overflow: hidden; max-height: 280px; opacity: 1; transition: max-height .28s ease, opacity .2s ease, padding .28s ease; }
+            #mobileTopMenuCollapse.is-collapsed { max-height: 0; opacity: 0; padding-top: 0 !important; padding-bottom: 0 !important; border-bottom-width: 0 !important; pointer-events: none; }
+            #logoPickerMenu { width: min(18rem, calc(100vw - 1.5rem)); left: 0; }
+            #mobileCardsSection { display: block !important; }
+            #desktopTableSection { display: none !important; }
+        }
+        @media (min-width: 768px) {
+            #mobileTopMenuCollapse { max-height: none !important; opacity: 1 !important; pointer-events: auto !important; overflow: visible !important; }
+            #mobileCardsSection { display: none !important; }
+            #desktopTableSection { display: block !important; }
+        }
+    </style>
+    <link rel="manifest" href="./manifest.json">
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <header class="bg-slate-900 text-white shadow-md no-print sticky top-0 z-30">
+        <div id="mobileTopMenuCollapse" class="is-collapsed bg-slate-950/80 border-b border-slate-800/90">
+            <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div id="headerDateTimeBox" class="flex items-center gap-2 text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800">
+                    <i class="fa-regular fa-calendar text-sky-400 text-[10px]"></i>
+                    <span id="headerCurrentDate" class="font-medium">—</span>
+                    <span class="text-slate-600">|</span>
+                    <i class="fa-regular fa-clock text-emerald-400 text-[10px]"></i>
+                    <span id="headerCurrentTime" class="font-mono font-bold text-white tracking-wide">--:--:--</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-1.5 ml-auto">
+                    <div id="onlineStatusPill" onclick="openCloudAccessModal()" class="hidden sm:flex items-center gap-1 bg-slate-800/90 hover:bg-slate-700 text-[11px] px-2 py-1 rounded-lg border border-slate-700/90 transition cursor-pointer">
+                        <span id="onlinePingDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span id="onlinePingText" class="font-semibold text-emerald-300">Локально</span>
+                    </div>
+
+                    <button type="button" id="cloudAuthBtn" onclick="openCloudAccessModal()" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] px-2 py-1 rounded-lg border border-slate-700/90 transition flex items-center gap-1.5 cursor-pointer">
+                        <span id="cloudStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        <i id="cloudAuthIcon" class="fa-solid fa-right-to-bracket text-sky-400 text-[10px]"></i>
+                        <span id="cloudBtnLabel" class="font-medium">Вход</span>
+                    </button>
+
+                    <div class="relative" id="soundDropdownWrapper">
+                        <div class="flex items-center bg-slate-800/90 border border-slate-700/90 rounded-lg overflow-hidden">
+                            <button type="button" onclick="toggleSoundEnabled()" id="soundToggleBtn" class="px-2 py-1 text-[11px] text-slate-200 hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer">
+                                <i id="soundToggleIcon" class="fa-solid fa-volume-high text-emerald-400 text-[10px]"></i>
+                                <span id="soundToggleLabel">Звук вкл</span>
+                            </button>
+                            <button type="button" onclick="toggleSoundMenu()" aria-label="Настройки звука" class="px-1.5 py-1 text-slate-400 hover:text-white hover:bg-slate-700 border-l border-slate-700 transition cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                            </button>
+                        </div>
+                        <div id="soundMenu" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-xl shadow-xl border border-slate-200 p-3.5 text-slate-700 z-40 space-y-3">
+                            <div>
+                                <label for="soundToneSelect" class="block text-xs font-semibold text-slate-600 mb-1">Мелодия уведомления</label>
+                                <select id="soundToneSelect" onchange="updateSoundSettings()" class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg">
+                                    <option value="bell">Мягкий колокольчик</option>
+                                    <option value="dispatch">Диспетчерский сигнал</option>
+                                    <option value="alarm">Тревожный сигнал</option>
+                                </select>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="soundEmergencyReminder" onchange="updateSoundSettings()" class="rounded text-blue-600">
+                                <span>Напоминать об аварийных заявках</span>
+                            </label>
+                            <button type="button" onclick="testNotificationSound()" class="w-full py-1.5 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg transition cursor-pointer">
+                                <i class="fa-solid fa-play mr-1"></i> Тест звука
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="pushNotifyBtn" onclick="enableMobilePushNotifications()" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] px-2 py-1 rounded-lg border border-slate-700/90 transition flex items-center gap-1 cursor-pointer">
+                        <i id="pushNotifyIcon" class="fa-regular fa-bell text-amber-400 text-[10px]"></i>
+                        <span id="pushNotifyLabel">Пуш</span>
+                    </button>
+
+                    <button type="button" id="mobileSettingsBtn" onclick="openOrgSettingsModal('general')" class="hidden md:inline-flex bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] px-2 py-1 rounded-lg border border-slate-700/90 transition items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-gear text-slate-400 text-[10px]"></i>
+                        <span>Настройки</span>
+                    </button>
+
+                    <button type="button" onclick="openCloudStorageModal()" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] px-2 py-1 rounded-lg border border-slate-700/90 transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-cloud text-sky-400 text-[10px]"></i>
+                        <span class="hidden sm:inline">Облако</span>
+                        <span id="headerCloudQuotaText" class="text-[10px] text-sky-300 font-mono">0/10 ГБ</span>
+                    </button>
+
+                    <button type="button" onclick="openTrashModal()" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] px-2 py-1 rounded-lg border border-slate-700/90 transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-trash-can text-rose-400 text-[10px]"></i>
+                        <span class="hidden sm:inline">Корзина</span>
+                        <span id="headerTrashCount" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500/90 text-white text-[10px] font-bold">0</span>
+                    </button>
+
+                    <div class="relative hidden md:block" id="exportDropdownWrapper">
+                        <button type="button" id="exportMenuBtn" onclick="window.toggleExportMenuWithPeriod(event)" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] px-2 py-1 rounded-lg border border-slate-700/90 transition flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-file-export text-slate-400 text-[10px]"></i>
+                            <span>Экспорт</span>
+                            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                        </button>
+
+                        <div id="exportMenu" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" class="hidden fixed sm:absolute right-2 sm:right-0 mt-1.5 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 py-2 text-slate-700 text-sm z-50">
+                            <div class="px-3.5 pb-2.5 mb-1.5 border-b border-slate-100 space-y-2 bg-slate-50 pt-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600"><i class="fa-regular fa-calendar-days text-blue-600 mr-1"></i> Период и статус</span>
+                                    <span id="exportPeriodBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Все заявки</span>
+                                </div>
+                                <select id="exportPeriodPreset" onchange="window.handleExportPeriodPresetChange()" oninput="window.handleExportPeriodPresetChange()" class="w-full px-2.5 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg">
+                                    <option value="all">За всё время</option>
+                                    <option value="today">За сегодня</option>
+                                    <option value="yesterday">За вчера</option>
+                                    <option value="week">За последние 7 дней</option>
+                                    <option value="month">За текущий месяц</option>
+                                    <option value="prev_month">За прошлый месяц</option>
+                                    <option value="custom">Выбрать период по дате...</option>
+                                </select>
+                                <div id="exportCustomDatesBox" class="hidden grid-cols-2 gap-2 pt-1">
+                                    <div>
+                                        <label for="exportDateFrom" class="block text-[10px] font-semibold text-slate-600 mb-0.5">С даты</label>
+                                        <input type="date" id="exportDateFrom" onchange="window.updateExportPeriodCount()" oninput="window.updateExportPeriodCount()" class="w-full px-2 py-1 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg">
+                                    </div>
+                                    <div>
+                                        <label for="exportDateTo" class="block text-[10px] font-semibold text-slate-600 mb-0.5">По дату</label>
+                                        <input type="date" id="exportDateTo" onchange="window.updateExportPeriodCount()" oninput="window.updateExportPeriodCount()" class="w-full px-2 py-1 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="exportStatusFilter" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Статус заявок</label>
+                                    <select id="exportStatusFilter" onchange="window.updateExportPeriodCount()" oninput="window.updateExportPeriodCount()" class="w-full px-2.5 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg">
+                                        <option value="ALL">Все статусы</option>
+                                        <option value="Новая">Новая</option>
+                                        <option value="Передана мастеру">Передана мастеру</option>
+                                        <option value="В работе">В работе</option>
+                                        <option value="Выполнена">Выполнена</option>
+                                        <option value="Отменена">Отменена</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="button" id="exportPrintSelectedBtn" onclick="window.triggerSelectedTicketsPrint()" class="w-full text-left px-4 py-2 hover:bg-emerald-50 text-emerald-700 font-medium flex items-center justify-between gap-2 cursor-pointer">
+                                <span class="flex items-center gap-2.5"><i class="fa-solid fa-square-check text-emerald-600 w-4"></i> Печать выбранных (А4)</span>
+                                <span id="exportSelectedCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0</span>
+                            </button>
+                            <button type="button" id="exportPrintSearchBtn" onclick="window.triggerSearchResultPrint()" class="w-full text-left px-4 py-2 hover:bg-blue-50 text-blue-700 font-medium flex items-center justify-between gap-2 cursor-pointer">
+                                <span class="flex items-center gap-2.5"><i class="fa-solid fa-magnifying-glass-chart text-blue-600 w-4"></i> Печать из поиска (А4)</span>
+                                <span id="exportSearchCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">0</span>
+                            </button>
+                            <button type="button" id="exportPrintBtn" onclick="window.triggerPeriodExport('print')" class="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer"><i class="fa-solid fa-print text-slate-500 w-4"></i> Печать журнала (А4)</button>
+                            <button type="button" id="exportCsvBtn" onclick="window.triggerPeriodExport('csv')" class="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer"><i class="fa-solid fa-file-csv text-emerald-600 w-4"></i> Скачать CSV (Excel)</button>
+                            <button type="button" id="exportJsonBtn" onclick="window.triggerPeriodExport('json')" class="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer"><i class="fa-solid fa-download text-blue-600 w-4"></i> Резервная копия JSON</button>
+                            <label class="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer border-t border-slate-100 mt-1 pt-2">
+                                <i class="fa-solid fa-upload text-amber-600 w-4"></i> Загрузить из JSON
+                                <input type="file" accept=".json" onchange="importFromJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="button" id="headerLogoutBtn" onclick="disconnectCloudSession()" class="hidden bg-rose-950/90 hover:bg-rose-900 text-rose-200 text-[11px] px-2 py-1 rounded-lg border border-rose-800/80 transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket text-rose-400 text-[10px]"></i>
+                        <span class="font-medium">Выход</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 sm:gap-3 relative" id="logoPickerWrapper">
+                <button type="button" onclick="toggleLogoPickerMenu()" id="headerLogoBtn" class="group w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden bg-white shadow-sm ring-2 ring-red-500/80 hover:ring-sky-400 shrink-0 flex items-center justify-center relative cursor-pointer transition">
+                    <div id="headerLogoRender" class="w-full h-full flex items-center justify-center"></div>
+                    <span class="absolute inset-0 bg-slate-950/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-xs"><i class="fa-solid fa-camera"></i></span>
+                </button>
+
+                <div id="logoPickerMenu" class="hidden fixed sm:absolute left-3 sm:left-0 top-28 sm:top-12 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3.5 text-slate-700 z-50 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <span class="text-xs font-bold text-slate-800">Выбор логотипа журнала</span>
+                        <button type="button" onclick="closeLogoPickerMenu()" aria-label="Закрыть меню выбора логотипа" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">Варианты логотипа:</span>
+                        <div class="grid grid-cols-5 gap-1.5" id="logoPresetsGrid"></div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <label class="w-full py-2 px-3 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-upload"></i><span>Загрузить свою картинку</span>
+                            <input type="file" id="customLogoFileInput" accept="image/*" onchange="handleCustomLogoUpload(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="selectJournalLogo('videodomovoy')" class="w-full py-1.5 px-3 text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer">Вернуть стандартный логотип</button>
+                    </div>
+                </div>
+
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-lg font-bold tracking-tight leading-tight truncate">Журнал заявок «Ингрия»</h1>
+                        <span id="unseenCounterBadge" onclick="filterUnseenTickets()" class="hidden cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 shadow-sm hover:bg-amber-300 transition shrink-0">
+                            <i class="fa-solid fa-bell fa-shake"></i><span id="unseenCounterText">0</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate">Диспетчерский учёт ремонта и ТО домофонов</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button type="button" id="mobileTopMenuToggleBtn" onclick="window.toggleMobileTopMenu()" aria-expanded="false" aria-controls="mobileTopMenuCollapse" class="md:hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-2.5 py-2 rounded-xl border border-slate-700 transition flex items-center gap-1.5 cursor-pointer shrink-0">
+                    <i id="mobileTopMenuToggleIcon" class="fa-solid fa-bars text-sky-400"></i><span>Меню</span>
+                </button>
+                <button type="button" id="headerPrintSelectedBtn" onclick="window.triggerSelectedTicketsPrint()" class="hidden bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-sm transition items-center gap-1.5 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-print"></i><span class="hidden sm:inline">Печать выбранных</span>
+                    <span id="headerSelectedCountBadge" class="bg-white/20 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+                <button type="button" id="toggleSearchPanelBtn" onclick="toggleSearchPanel()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                    <i id="toggleSearchPanelIcon" class="fa-solid fa-magnifying-glass-minus text-sky-400"></i>
+                    <span id="toggleSearchPanelLabel" class="hidden sm:inline">Скрыть поиск</span>
+                </button>
+                <div class="relative flex items-center bg-slate-800 border border-slate-700 rounded-xl px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm flex-1 sm:flex-initial min-w-0">
+                    <i class="fa-solid fa-location-dot text-blue-400 mr-1.5 text-xs shrink-0"></i>
+                    <select id="headerCitySelect" aria-label="Город в шапке" onchange="handleHeaderCityChange(this.value)" class="bg-transparent text-slate-100 font-medium focus:outline-none cursor-pointer pr-1 w-full truncate">
+                        <option value="ALL" class="bg-slate-800 text-white">Все города</option>
+                    </select>
+                </div>
+                <button type="button" id="headerNewTicketBtn" onclick="openTicketModal()" class="bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-plus"></i><span>Новая заявка</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 print-container">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-5 mb-4 sm:mb-5 print-container">
+            <div class="hidden print-only mb-3 border-b-2 border-slate-800 pb-2">
+                <h1 class="text-lg font-bold uppercase tracking-wide">Журнал приёма и учёта заявок «Ингрия» — Ремонт и обслуживание домофонов</h1>
+            </div>
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 flex-1">
+                    <div><span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block">Организация</span><span id="displayOrgName" class="text-xs sm:text-sm font-semibold text-slate-800 mt-0.5 block">ООО «Ингрия»</span></div>
+                    <div><span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block">Город обслуживания</span><span id="displayCity" class="text-xs sm:text-sm font-semibold text-blue-700 mt-0.5 block">Все города</span></div>
+                    <div><span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block">Участок / Район</span><span id="displaySector" class="text-xs sm:text-sm font-semibold text-slate-800 mt-0.5 block">Участок №2 (Центральный и Северный)</span></div>
+                    <div><span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block">Диспетчер</span><span id="displayDispatcher" class="text-xs sm:text-sm font-semibold text-slate-800 mt-0.5 block">Смирнова Е.В.</span></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+                    <button type="button" id="markAllSeenBtn" onclick="markAllTicketsAsSeen()" class="hidden text-xs font-semibold text-amber-900 bg-amber-200 hover:bg-amber-300 border border-amber-300 px-3 py-2 rounded-xl transition cursor-pointer"><i class="fa-solid fa-check-double mr-1"></i> Перевести новые в работу</button>
+                    <button type="button" id="clearDemoBtn" onclick="confirmClearDemo()" class="hidden text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-2 rounded-xl transition cursor-pointer"><i class="fa-solid fa-broom mr-1"></i> Очистить демо</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="statsSection" class="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-4 mb-3 sm:mb-5 no-print">
+            <div onclick="quickFilterStatus('ALL')" class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-200/80 shadow-sm hover:border-blue-300 transition cursor-pointer">
+                <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Всего</span><span class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] sm:text-sm shrink-0"><i class="fa-solid fa-clipboard-list"></i></span></div>
+                <div id="statTotal" class="text-base sm:text-2xl font-bold text-slate-900 mt-1 sm:mt-2 leading-none">0</div>
+            </div>
+            <div onclick="quickFilterStatus('Новая')" class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-200/80 shadow-sm hover:border-sky-300 transition cursor-pointer">
+                <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-xs font-semibold text-sky-600 uppercase truncate">Новые</span><span class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-[10px] sm:text-sm shrink-0"><i class="fa-solid fa-bell"></i></span></div>
+                <div id="statNew" class="text-base sm:text-2xl font-bold text-slate-900 mt-1 sm:mt-2 leading-none">0</div>
+            </div>
+            <div onclick="quickFilterStatus('Передана мастеру')" class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-200/80 shadow-sm hover:border-indigo-300 transition cursor-pointer">
+                <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-xs font-semibold text-indigo-600 uppercase truncate">Мастеру</span><span class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-[10px] sm:text-sm shrink-0"><i class="fa-solid fa-user-check"></i></span></div>
+                <div id="statAssigned" class="text-base sm:text-2xl font-bold text-slate-900 mt-1 sm:mt-2 leading-none">0</div>
+            </div>
+            <div onclick="quickFilterStatus('В работе')" class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-200/80 shadow-sm hover:border-amber-300 transition cursor-pointer">
+                <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-xs font-semibold text-amber-600 uppercase truncate">В работе</span><span class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] sm:text-sm shrink-0"><i class="fa-solid fa-screwdriver-wrench"></i></span></div>
+                <div id="statInProgress" class="text-base sm:text-2xl font-bold text-slate-900 mt-1 sm:mt-2 leading-none">0</div>
+            </div>
+            <div onclick="quickFilterEmergency()" class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-rose-200/90 shadow-sm hover:border-rose-400 transition cursor-pointer">
+                <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-xs font-semibold text-rose-600 uppercase truncate">Аварийные</span><span class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-[10px] sm:text-sm shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></span></div>
+                <div id="statEmergency" class="text-base sm:text-2xl font-bold text-rose-600 mt-1 sm:mt-2 leading-none">0</div>
+            </div>
+            <div onclick="quickFilterStatus('Выполнена')" class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-200/80 shadow-sm hover:border-emerald-300 transition cursor-pointer">
+                <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-xs font-semibold text-emerald-600 uppercase truncate">Готово</span><span class="w-5 h-5 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-[10px] sm:text-sm shrink-0"><i class="fa-solid fa-circle-check"></i></span></div>
+                <div id="statDone" class="text-base sm:text-2xl font-bold text-slate-900 mt-1 sm:mt-2 leading-none">0</div>
+            </div>
+        </section>
+
+        <section id="searchFilterSection" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4 mb-4 sm:mb-5 no-print transition-all">
+            <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <i class="fa-solid fa-filter text-blue-500"></i><span>Поиск и фильтрация заявок</span>
+                    <span id="activeDateFilterBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700"></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openOrgSettingsModal('search')" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer"><i class="fa-solid fa-sliders text-[10px]"></i><span>Настроить поиск</span></button>
+                    <button type="button" onclick="toggleSearchPanel(false)" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"><i class="fa-solid fa-chevron-up text-[10px]"></i><span>Скрыть</span></button>
+                </div>
+            </div>
+
+            <div id="searchControlsGrid" class="flex flex-wrap items-center gap-2.5">
+                <div id="searchCtrl-text" class="relative flex-1 min-w-[230px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" aria-label="Поиск по заявкам" oninput="renderTable()" placeholder="Поиск по городу, адресу, ФИО, тел..." class="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
+                    <button type="button" id="clearSearchBtn" onclick="clearSearch()" aria-label="Очистить поиск" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="searchCtrl-dateRange" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                    <span class="text-xs font-semibold text-slate-500 flex items-center gap-1 shrink-0"><i class="fa-regular fa-calendar text-blue-500"></i><span>С:</span></span>
+                    <input type="date" id="filterDateFrom" aria-label="Дата с" onchange="renderTable()" class="px-2 py-0.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg text-slate-700">
+                    <span class="text-xs font-semibold text-slate-500 shrink-0">По:</span>
+                    <input type="date" id="filterDateTo" aria-label="Дата по" onchange="renderTable()" class="px-2 py-0.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg text-slate-700">
+                    <button type="button" id="clearDateRangeBtn" onclick="window.clearSearchDateRange()" aria-label="Сбросить период дат" class="hidden text-slate-400 hover:text-rose-600 px-1 py-0.5 cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>
+                </div>
+                <div id="searchCtrl-city" class="min-w-[145px] flex-1 sm:flex-initial">
+                    <select id="filterCity" aria-label="Фильтр по городу" onchange="handleFilterCityChange(this.value)" class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="ALL">Все города</option></select>
+                </div>
+                <div id="searchCtrl-status" class="min-w-[155px] flex-1 sm:flex-initial">
+                    <select id="filterStatus" aria-label="Фильтр по статусу" onchange="renderTable()" class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        <option value="ALL">Все статусы</option><option value="UNSEEN">Непросмотренные</option><option value="ACTIVE">Активные</option>
+                        <option value="Новая">Новая</option><option value="Передана мастеру">Передана мастеру</option><option value="В работе">В работе</option>
+                        <option value="Выполнена">Выполнена</option><option value="Отменена">Отменена</option>
+                    </select>
+                </div>
+                <div id="searchCtrl-urgency" class="min-w-[150px] flex-1 sm:flex-initial">
+                    <select id="filterUrgency" aria-label="Фильтр по срочности" onchange="renderTable()" class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        <option value="ALL">Любая срочность</option><option value="Аварийная">Аварийная</option><option value="Срочная">Срочная</option><option value="Обычная">Обычная</option>
+                    </select>
+                </div>
+                <div id="searchCtrl-category" class="min-w-[140px] flex-1 sm:flex-initial">
+                    <select id="filterCategory" aria-label="Фильтр по типу работ" onchange="renderTable()" class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="ALL">Все типы</option></select>
+                </div>
+                <div id="searchCtrl-master" class="min-w-[155px] flex-1 sm:flex-initial">
+                    <select id="filterMaster" aria-label="Фильтр по мастеру" onchange="renderTable()" class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="ALL">Все мастера</option></select>
+                </div>
+                <button type="button" id="searchCtrl-reset" onclick="resetFilters()" aria-label="Сбросить фильтры" class="px-3 py-2 text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition shrink-0 cursor-pointer flex items-center gap-1.5 text-xs font-medium">
+                    <i class="fa-solid fa-rotate-left"></i><span class="sm:hidden">Сброс</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden print-container">
+            <div id="desktopTableSection" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse journal-table">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                            <th data-col="number" class="py-3 px-2 w-12 text-center">№</th>
+                            <th data-col="createdAt" class="py-3 px-2 w-24">Дата</th>
+                            <th data-col="city" class="py-3 px-2 w-28">Город</th>
+                            <th data-col="address" class="py-3 px-2">Адрес</th>
+                            <th data-col="applicant" class="py-3 px-2">Заявитель / тел.</th>
+                            <th data-col="issue" class="py-3 px-2">Неисправность</th>
+                            <th data-col="urgency" class="py-3 px-2 w-28">Срочность / Тип</th>
+                            <th data-col="master" class="py-3 px-2 w-28">Мастер</th>
+                            <th data-col="status" class="py-3 px-2 w-36">Статус</th>
+                            <th class="py-3 px-2 w-28 text-right no-print">
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    <span>Действия</span>
+                                    <input type="checkbox" id="selectAllTicketsCheckbox" onchange="window.toggleSelectAllTickets(this.checked)" aria-label="Выбрать все заявки" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="journalTableBody" class="divide-y divide-slate-200/80 text-sm"></tbody>
+                </table>
+            </div>
+
+            <div id="mobileCardsSection" class="p-3 space-y-2.5 bg-slate-50/60 no-print"></div>
+
+            <div id="emptyState" class="hidden py-12 px-4 text-center no-print">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl"><i class="fa-solid fa-folder-open"></i></div>
+                <h3 class="text-base font-semibold text-slate-800">Заявок не найдено</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Попробуйте изменить параметры поиска или фильтрации, либо зарегистрируйте новую заявку от абонента.</p>
+                <button type="button" id="emptyNewTicketBtn" onclick="openTicketModal()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition inline-flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-plus"></i> Добавить заявку</button>
+            </div>
+
+            <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 no-print">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span id="tableCountInfo">Показано заявок: 0</span>
+                    <span id="selectedRowsFooterBar" class="hidden items-center gap-2 text-emerald-700 font-semibold">
+                        <span>Выбрано: <strong id="selectedRowsFooterCount">0</strong></span>
+                        <button type="button" onclick="window.triggerSelectedTicketsPrint()" class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-semibold transition cursor-pointer"><i class="fa-solid fa-print mr-1"></i>Печать (А4)</button>
+                        <button type="button" onclick="window.clearSelectedTickets()" class="text-slate-500 hover:text-slate-800 underline text-[11px] font-normal cursor-pointer">Снять выделение</button>
+                    </span>
+                </div>
+                <span id="storageModeFooter">Автономный локальный режим (данные хранятся в браузере)</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модалка: О программе -->
+    <div id="aboutProgramModal" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center text-sm"><i class="fa-solid fa-circle-info"></i></span>
+                    <h2 class="text-base font-bold">О программе</h2>
+                </div>
+                <button type="button" onclick="closeAboutProgramModal()" aria-label="Закрыть окно О программе" class="text-slate-400 hover:text-white p-1.5 rounded-lg cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 text-center space-y-3">
+                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto text-2xl border border-blue-100"><i class="fa-solid fa-clipboard-check"></i></div>
+                <p class="text-base font-bold text-slate-800 leading-relaxed">Журнал приёма заявок "Ингрия" v.1.05 Разработчик D&amp;L</p>
+               <p class="text-xs font-medium text-slate-500">30.11.2026</p>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-center">
+                <button type="button" onclick="closeAboutProgramModal()" class="px-6 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Учётная запись -->
+    <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-sm"><i class="fa-solid fa-users-gear"></i></span>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Учётная запись • Журнал «Ингрия»</h2>
+                        <p class="text-xs text-slate-500">Автономная работа и разграничение прав по городам</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCloudAccessModal()" aria-label="Закрыть окно учётной записи" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div id="cloudConnectedBox" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 uppercase"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Активная сессия</span>
+                        <span id="cloudActiveRoleBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Администратор</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-white/80 p-2.5 rounded-lg border border-emerald-200/70">
+                        <div><span class="text-slate-400 block">Ваш логин:</span><strong id="cloudActiveLogin" class="text-slate-800 text-sm"></strong></div>
+                        <div>
+                            <span class="text-slate-400 block">Код базы журнала:</span>
+                            <div class="flex items-center gap-1.5">
+                                <strong id="cloudActiveWorkspace" class="text-blue-700 font-mono text-sm"></strong>
+                                <button type="button" onclick="copyWorkspaceCode()" aria-label="Скопировать код журнала" class="text-slate-400 hover:text-blue-600 p-1 cursor-pointer"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="cloudAllowedCitiesSummary" class="text-xs text-slate-600 bg-white/80 p-2 rounded-lg border border-emerald-200/70"></div>
+                    <div id="cloudMembersList" class="text-xs text-slate-600"></div>
+                    <div id="cloudLastSyncInfo" class="text-[11px] text-slate-500">Хранилище: локальный браузер (localStorage)</div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="forceCloudSyncNow()" class="px-3 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition cursor-pointer"><i class="fa-solid fa-rotate mr-1"></i> Обновить данные</button>
+                        <button type="button" id="cloudManageUsersBtn" onclick="closeCloudAccessModal(); openOrgSettingsModal('access');" class="hidden px-3 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition cursor-pointer"><i class="fa-solid fa-user-shield mr-1"></i> Пользователи</button>
+                        <button type="button" onclick="disconnectCloudSession()" class="px-3 py-2 text-xs font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-lg transition cursor-pointer">Выйти</button>
+                    </div>
+                </div>
+                <form id="cloudLoginForm" onsubmit="connectCloudSession(event)" autocomplete="off" class="space-y-3.5">
+                    <div>
+                        <label for="cloudLoginInput" class="block text-xs font-semibold text-slate-600 mb-1">Логин сотрудника *</label>
+                        <input type="text" id="cloudLoginInput" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите логин" class="w-full px-3.5 py-2.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                    </div>
+                    <div>
+                        <label for="cloudPasswordInput" class="block text-xs font-semibold text-slate-600 mb-1">Пароль *</label>
+                        <div class="relative">
+                            <input type="password" id="cloudPasswordInput" required autocomplete="new-password" placeholder="Введите пароль" class="w-full px-3.5 py-2.5 pr-10 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            <button type="button" onclick="togglePasswordVisibility('cloudPasswordInput', this)" aria-label="Показать или скрыть пароль" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="cloudWorkspaceInput" class="block text-xs font-semibold text-slate-600 mb-1">Код базы журнала *</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="cloudWorkspaceInput" required value="INGRIA-MAIN" autocomplete="off" class="flex-1 px-3.5 py-2.5 text-sm text-black font-mono uppercase bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            <button type="button" onclick="generateWorkspaceCode()" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition cursor-pointer shrink-0">Новый код</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeCloudAccessModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Закрыть</button>
+                        <button type="submit" id="cloudSubmitBtn" class="px-5 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-right-to-bracket"></i><span>Войти в журнал</span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Заявка -->
+    <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-3 md:p-4 overflow-y-auto no-print">
+        <div id="ticketModalDialog" class="bg-white rounded-2xl md:rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-2xl md:max-w-6xl overflow-hidden my-auto transition-all duration-200 border-t-4 border-t-blue-600">
+            <div class="px-5 py-3 md:px-6 bg-slate-900 text-white flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold text-sm shrink-0"><i class="fa-solid fa-file-signature"></i></span>
+                    <div class="min-w-0 flex flex-wrap items-baseline gap-x-3">
+                        <h2 id="modalTitle" class="text-base sm:text-lg font-bold text-white tracking-tight truncate">Новая заявка</h2>
+                        <p class="hidden md:block text-xs text-slate-400">Карточка регистрации и диспетчеризации обращения абонента</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTicketModal()" aria-label="Закрыть окно заявки" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition cursor-pointer shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form id="ticketForm" onsubmit="saveTicket(event)" class="p-3.5 sm:p-4 space-y-3 max-h-[88vh] md:max-h-none overflow-y-auto md:overflow-visible bg-slate-50/40">
+                <input type="hidden" id="ticketId">
+                <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-12 gap-3 bg-white p-3 md:px-4 md:py-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+                    <div class="md:col-span-3">
+                        <label for="fieldNumber" class="block text-xs font-semibold text-slate-600 mb-1"><i class="fa-solid fa-hashtag text-blue-500 mr-1 text-[11px]"></i>Номер заявки</label>
+                        <input type="number" id="fieldNumber" required min="1" class="w-full px-3 py-1.5 text-sm md:text-base bg-slate-100 border border-slate-200 rounded-xl font-bold text-slate-800">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label for="fieldCreatedAt" class="block text-xs font-semibold text-slate-600 mb-1"><i class="fa-regular fa-clock text-sky-500 mr-1 text-[11px]"></i>Дата и время приёма</label>
+                        <input type="datetime-local" id="fieldCreatedAt" required class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700">
+                    </div>
+                    <div class="md:col-span-5">
+                        <label for="fieldUrgency" class="block text-xs font-semibold text-slate-600 mb-1"><i class="fa-solid fa-bolt text-amber-500 mr-1 text-[11px]"></i>Срочность выполнения</label>
+                        <select id="fieldUrgency" onchange="window.syncTicketModalUrgencyAccent && window.syncTicketModalUrgencyAccent()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800">
+                            <option value="Обычная">Обычная (плановая)</option>
+                            <option value="Срочная">Срочная (приоритет)</option>
+                            <option value="Аварийная">Аварийная (немедленно)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-3.5 items-stretch">
+                    <div class="md:col-span-7 flex flex-col gap-3">
+                        <div class="bg-white p-3 md:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2.5">
+                            <div class="hidden md:flex items-center justify-between border-b border-slate-100 pb-1.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-blue-600"></i><span>Адрес объекта обслуживания</span></span>
+                                <span class="text-[11px] text-slate-400">Автозаполнение улиц из базы</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label for="fieldCity" class="block text-xs font-semibold text-slate-600 mb-1">Город *</label>
+                                    <input type="text" id="fieldCity" list="citiesDatalist" oninput="handleTicketCityChange()" onchange="handleTicketCityChange()" required placeholder="Выберите город" class="w-full px-3 py-2 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl font-semibold text-slate-800">
+                                    <select id="fieldCityRestrictedSelect" aria-label="Разрешённый город" onchange="handleTicketCityChange()" class="hidden w-full px-3 py-2 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl font-semibold text-slate-800"></select>
+                                    <datalist id="citiesDatalist">
+                                        <option value="Москва"><option value="Санкт-Петербург"><option value="Казань">
+                                        <option value="Екатеринбург"><option value="Новосибирск"><option value="Краснодар">
+                                    </datalist>
+                                </div>
+                                <div class="sm:col-span-2 relative" id="streetAutocompleteWrapper">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="fieldStreet" class="block text-xs font-semibold text-slate-600">Улица *</label>
+                                        <span id="streetMemoryHint" class="text-[11px] text-blue-600 font-medium"></span>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="text" id="fieldStreet" autocomplete="off" required placeholder="Начните вводить улицу (например: ул. Ленина)..." oninput="renderStreetSuggestions()" onfocus="renderStreetSuggestions()" onkeydown="handleStreetKeydown(event)" class="w-full px-3 py-2 pr-8 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl font-medium text-slate-800">
+                                        <button type="button" id="toggleStreetDropdownBtn" onclick="toggleStreetDropdown()" aria-label="Показать сохранённые улицы" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 p-1 cursor-pointer"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                                    </div>
+                                    <div id="streetSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-48 overflow-y-auto py-1"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div><label for="fieldHouse" class="block text-xs font-semibold text-slate-600 mb-1">Дом / корпус *</label><input type="text" id="fieldHouse" required placeholder="Например: 42 или 42 к.1" class="w-full px-3 py-2 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl font-medium text-slate-800"></div>
+                                <div><label for="fieldEntrance" class="block text-xs font-semibold text-slate-600 mb-1">Подъезд</label><input type="text" id="fieldEntrance" placeholder="№ подъезда" class="w-full px-3 py-2 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-slate-800"></div>
+                                <div><label for="fieldApartment" class="block text-xs font-semibold text-slate-600 mb-1">Квартира / код</label><input type="text" id="fieldApartment" placeholder="№ кв. / код" class="w-full px-3 py-2 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-slate-800"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 md:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2 flex-1 flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
+                                <label for="fieldIssue" class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-screwdriver-wrench text-amber-500"></i><span>Характер неисправности / описание работ *</span></label>
+                                <select id="fieldCategory" aria-label="Категория работ" class="text-xs px-2.5 py-1 bg-blue-50 border border-blue-200/80 rounded-lg font-semibold text-blue-800 focus:outline-none"></select>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5" id="issuePresets"></div>
+                            <textarea id="fieldIssue" rows="3" required placeholder="Подробно опишите проблему со слов заявителя..." class="w-full flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white min-h-[82px]"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 flex flex-col gap-3">
+                        <div class="bg-white p-3 md:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2.5">
+                            <div class="hidden md:flex items-center gap-1.5 border-b border-slate-100 pb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-user-check text-emerald-600"></i><span>Контактные данные заявителя</span></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="fieldApplicant" class="block text-xs font-semibold text-slate-600 mb-1">Заявитель (ФИО / должн.) *</label>
+                                    <div class="relative"><i class="fa-regular fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i><input type="text" id="fieldApplicant" required placeholder="Иванова М.П. (жилец)" class="w-full pl-8 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white"></div>
+                                </div>
+                                <div>
+                                    <label for="fieldPhone" class="block text-xs font-semibold text-slate-600 mb-1">Контактный телефон *</label>
+                                    <div class="relative"><i class="fa-solid fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i><input type="tel" id="fieldPhone" required placeholder="+7 (999) 123-45-67" class="w-full pl-8 pr-3 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 md:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2.5 flex-1 flex flex-col">
+                            <div class="hidden md:flex items-center gap-1.5 border-b border-slate-100 pb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-clipboard-check text-indigo-600"></i><span>Исполнение и закрытие заявки</span></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="fieldMaster" class="block text-xs font-semibold text-slate-600 mb-1">Назначенный мастер</label>
+                                    <div class="relative"><i class="fa-solid fa-user-gear absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i><input type="text" id="fieldMaster" list="mastersDatalist" placeholder="Выберите или введите ФИО" class="w-full pl-8 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 focus:bg-white"></div>
+                                    <datalist id="mastersDatalist"></datalist>
+                                </div>
+                                <div>
+                                    <label for="fieldStatus" class="block text-xs font-semibold text-slate-600 mb-1">Статус заявки</label>
+                                    <select id="fieldStatus" onchange="handleStatusChangeInForm()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800">
+                                        <option value="Новая">Новая</option><option value="Передана мастеру">Передана мастеру</option><option value="В работе">В работе</option>
+                                        <option value="Выполнена">Выполнена</option><option value="Отменена">Отменена</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="space-y-2.5 pt-2 border-t border-slate-100 flex-1 flex flex-col">
+                                <div class="flex-1 flex flex-col">
+                                    <label for="fieldResolution" class="text-xs font-bold text-blue-700 mb-1 flex items-center gap-1.5"><i class="fa-solid fa-pen-to-square text-blue-600"></i><span>Отметка о выполнении / использованные материалы</span></label>
+                                    <textarea id="fieldResolution" rows="3" placeholder="Укажите выполненные работы, заменённые узлы и материалы..." class="w-full flex-1 min-h-[84px] px-3.5 py-2.5 text-sm bg-blue-50/90 hover:bg-blue-50 focus:bg-blue-50/60 border-2 border-blue-300 focus:border-blue-600 rounded-xl text-slate-900 placeholder:text-blue-400/90 font-medium transition"></textarea>
+                                </div>
+                                <div>
+                                    <label for="fieldClosedAt" class="block text-xs font-semibold text-slate-600 mb-1">Дата и время закрытия</label>
+                                    <input type="datetime-local" id="fieldClosedAt" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200">
+                    <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400"><i class="fa-solid fa-circle-info text-blue-400"></i><span>Поля со звёздочкой (*) обязательны для заполнения</span></span>
+                    <div class="flex items-center justify-end gap-2.5 ml-auto w-full sm:w-auto">
+                        <button type="button" onclick="closeTicketModal()" class="flex-1 sm:flex-initial px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200/70 bg-slate-100 rounded-xl transition cursor-pointer">Отмена</button>
+                        <button type="submit" class="flex-1 sm:flex-initial px-6 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-check"></i><span>Сохранить заявку</span></button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модалка: Просмотр заявки -->
+    <div id="viewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h2 id="viewModalTitle" class="text-base font-bold text-slate-800">Карточка заявки</h2>
+                <button type="button" onclick="closeViewModal()" aria-label="Закрыть карточку заявки" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="viewModalBody" class="p-5 space-y-3 text-sm"></div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+                <button type="button" id="viewEditBtn" class="px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-xl transition cursor-pointer"><i class="fa-solid fa-pen mr-1"></i> Редактировать</button>
+                <button type="button" onclick="closeViewModal()" class="px-4 py-2 text-sm font-medium bg-slate-800 text-white hover:bg-slate-700 rounded-xl transition cursor-pointer">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Настройки -->
+    <div id="orgModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-1.5 sm:p-2 md:p-3 no-print">
+        <div class="bg-white rounded-2xl md:rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-2xl md:max-w-6xl h-[96vh] md:h-[95vh] flex flex-col overflow-hidden transition-all duration-200 border-t-4 border-t-blue-600">
+            <div class="px-5 py-3 md:px-6 md:py-3.5 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-sliders"></i></div>
+                    <div class="min-w-0">
+                        <h2 id="settingsActiveTabTitle" class="text-base sm:text-lg font-bold text-white truncate">Организация и диспетчерская</h2>
+                        <p id="settingsActiveTabSubtitle" class="text-xs text-slate-400 truncate">Наименование компании, обслуживаемый участок и дежурный диспетчер в шапке журнала</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeOrgSettingsModal()" aria-label="Закрыть настройки" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition cursor-pointer shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form onsubmit="saveOrgSettings(event)" class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+                <aside id="settingsTabs" class="w-full md:w-72 shrink-0 bg-slate-50/90 border-b md:border-b-0 md:border-r border-slate-200 p-2.5 flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-y-auto">
+                    <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-0.5 pb-0.5">Основные настройки</div>
+                    <button type="button" data-tab="general" onclick="switchSettingsTab('general')" class="settings-tab-btn active-settings-tab bg-blue-600 text-white shadow-xs px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-building w-4 text-center text-white"></i><span>Организация</span></button>
+                    <button type="button" data-tab="automation" onclick="switchSettingsTab('automation')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-slate-400"></i><span>Автоматизация</span></button>
+                    <button type="button" data-tab="locations" onclick="switchSettingsTab('locations')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-map-location-dot w-4 text-center text-slate-400"></i><span>Города и улицы</span></button>
+                    <button type="button" data-tab="dictionaries" onclick="switchSettingsTab('dictionaries')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-address-book w-4 text-center text-slate-400"></i><span>Мастера и шаблоны</span></button>
+
+                    <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-2 pb-0.5">Интерфейс и оповещения</div>
+                    <button type="button" data-tab="search" onclick="switchSettingsTab('search')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-magnifying-glass w-4 text-center text-slate-400"></i><span>Поиск и фильтры</span></button>
+                    <button type="button" data-tab="display" onclick="switchSettingsTab('display')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-table-columns w-4 text-center text-slate-400"></i><span>Вид таблицы</span></button>
+                    <button type="button" data-tab="sound" onclick="switchSettingsTab('sound')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-volume-high w-4 text-center text-slate-400"></i><span>Звук и оповещения</span></button>
+                    <button type="button" data-tab="maxbot" onclick="switchSettingsTab('maxbot')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-robot w-4 text-center text-slate-400"></i><span>Чат-бот MAX</span></button>
+
+                    <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-2 pb-0.5">Безопасность</div>
+                    <button type="button" data-tab="access" onclick="switchSettingsTab('access')" class="settings-tab-btn text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-user-shield w-4 text-center text-slate-400"></i><span>Доступ и сотрудники</span></button>
+
+                    <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-2 pb-0.5">Быстрые разделы</div>
+                    <button type="button" onclick="closeOrgSettingsModal(); openTrashModal();" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl text-rose-700 hover:bg-rose-50 cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-trash-can w-4 text-center text-rose-500"></i><span>Корзина заявок</span></button>
+                    <button type="button" onclick="closeOrgSettingsModal(); openCloudStorageModal();" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl text-sky-700 hover:bg-sky-50 cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-cloud w-4 text-center text-sky-500"></i><span>Облако файлов</span></button>
+                    <button type="button" onclick="openAboutProgramModal()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl text-indigo-700 hover:bg-indigo-50 cursor-pointer whitespace-nowrap flex items-center gap-2.5 text-left transition"><i class="fa-solid fa-circle-info w-4 text-center text-indigo-500"></i><span>О программе</span></button>
+                </aside>
+
+                <div class="flex-1 flex flex-col min-h-0 bg-white">
+                    <div id="settingsContentScroll" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
+                        <div id="tab-general" class="settings-tab-panel space-y-4">
+                            <div class="border-b border-slate-100 pb-3">
+                                <h3 class="text-base font-bold text-slate-800">Реквизиты организации и диспетчерской</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Данные отображаются в шапке журнала заявок и в печатной форме</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div class="sm:col-span-2"><label for="inputOrgName" class="block text-xs font-semibold text-slate-600 mb-1">Наименование обслуживающей организации</label><input type="text" id="inputOrgName" required class="w-full px-3.5 py-2.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl"></div>
+                                <div><label for="inputSector" class="block text-xs font-semibold text-slate-600 mb-1">Участок / Территория обслуживания</label><input type="text" id="inputSector" required class="w-full px-3.5 py-2.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl"></div>
+                                <div><label for="inputDispatcher" class="block text-xs font-semibold text-slate-600 mb-1">Ответственный диспетчер / инженер</label><input type="text" id="inputDispatcher" required class="w-full px-3.5 py-2.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl"></div>
+                            </div>
+                        </div>
+
+                        <div id="tab-automation" class="settings-tab-panel hidden space-y-4">
+                            <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 flex items-start gap-3">
+                                <i class="fa-solid fa-circle-info text-blue-600 mt-0.5"></i>
+                                <div id="automationSummaryPreview" class="text-xs text-slate-700 leading-relaxed">При нажатии <strong>«+ Новая заявка»</strong> установится срочность <strong>Обычная</strong>, тип <strong>Текущий ремонт</strong> и статус <strong>«Новая»</strong>.</div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-4">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Параметры новой заявки по умолчанию</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                    <div><label for="inputDefaultUrgency" class="block text-xs font-semibold text-slate-600 mb-1">Срочность по умолчанию</label><select id="inputDefaultUrgency" onchange="updateAutomationSummaryPreview()" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"><option value="Обычная">Обычная</option><option value="Срочная">Срочная</option><option value="Аварийная">Аварийная</option></select></div>
+                                    <div><label for="inputDefaultCategory" class="block text-xs font-semibold text-slate-600 mb-1">Тип работ по умолчанию</label><select id="inputDefaultCategory" onchange="updateAutomationSummaryPreview()" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></select></div>
+                                    <div><label for="inputDefaultMaster" class="block text-xs font-semibold text-slate-600 mb-1">Мастер по умолчанию</label><input type="text" id="inputDefaultMaster" list="mastersDatalist" oninput="updateAutomationSummaryPreview()" placeholder="Не назначать" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2.5">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Правила статусов и закрытия</h3>
+                                <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700"><input type="checkbox" id="inputAutoAssignStatus" onchange="updateAutomationSummaryPreview()" class="rounded border-slate-300 text-blue-600"><span>Автоматически менять статус «Новая» → «Передана мастеру» при выборе мастера</span></label>
+                                <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700 pt-2 border-t border-slate-200/70"><input type="checkbox" id="inputAutoFillClosedAt" onchange="updateAutomationSummaryPreview()" class="rounded border-slate-300 text-blue-600"><span>Автоматически подставлять текущее время при закрытии заявки («Выполнена»)</span></label>
+                            </div>
+                        </div>
+
+                        <div id="tab-locations" class="settings-tab-panel hidden space-y-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2.5">
+                                <div class="flex items-center justify-between"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Обслуживаемые города</h3><span class="text-[11px] text-slate-400">Используются в фильтрах и карточках прав</span></div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="newCityInput" aria-label="Новый город" onkeydown="if(event.key==='Enter'){event.preventDefault();addDictItem('cities','newCityInput');}" placeholder="Добавить город (например, Самара)" class="flex-1 px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    <button type="button" onclick="addDictItem('cities','newCityInput')" class="px-3.5 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl cursor-pointer shrink-0"><i class="fa-solid fa-plus mr-1"></i> Добавить</button>
+                                </div>
+                                <div id="dictList-cities" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 bg-white rounded-xl border border-slate-200/80"></div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Запомненные улицы (автоподсказка при вводе адреса)</h3><span id="savedStreetsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">0 ул.</span></div>
+                                    <div class="flex items-center gap-1.5"><label for="filterSettingsStreetsCitySelect" class="text-[11px] text-slate-500">Город:</label><select id="filterSettingsStreetsCitySelect" onchange="renderSavedStreetsDict()" class="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg"><option value="ALL">Все города</option></select></div>
+                                </div>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <select id="newStreetCitySelect" aria-label="Город для новой улицы" class="sm:w-44 px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-xl font-medium text-slate-700"></select>
+                                    <input type="text" id="newStreetInput" aria-label="Название улицы" onkeydown="if(event.key==='Enter'){event.preventDefault();addSavedStreetFromSettings();}" placeholder="Например: ул. Ленина" class="flex-1 px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    <button type="button" onclick="addSavedStreetFromSettings()" class="px-3.5 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl cursor-pointer shrink-0"><i class="fa-solid fa-plus mr-1"></i> Добавить</button>
+                                </div>
+                                <div id="dictList-streets" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto p-2 bg-white rounded-xl border border-slate-200/80"></div>
+                            </div>
+                        </div>
+
+                        <div id="tab-dictionaries" class="settings-tab-panel hidden space-y-4">
+                            <div class="border-b border-slate-100 pb-3"><h3 class="text-base font-bold text-slate-800">Мастера, категории и шаблоны</h3><p class="text-xs text-slate-500 mt-0.5">Справочники сервисных инженеров, типов работ и быстрых фраз в форме заявки</p></div>
+                            <div>
+                                <label for="newMasterInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Сервисные инженеры / Мастера</label>
+                                <div class="flex gap-2 mb-2"><input type="text" id="newMasterInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addDictItem('masters','newMasterInput');}" placeholder="ФИО мастера (например, Петров С.И.)" class="flex-1 px-3 py-2 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl"><button type="button" onclick="addDictItem('masters','newMasterInput')" class="px-3.5 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl cursor-pointer shrink-0"><i class="fa-solid fa-plus mr-1"></i> Добавить</button></div>
+                                <div id="dictList-masters" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200/80"></div>
+                            </div>
+                            <div>
+                                <label for="newCategoryInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Типы / категории работ</label>
+                                <div class="flex gap-2 mb-2"><input type="text" id="newCategoryInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addDictItem('categories','newCategoryInput');}" placeholder="Название категории работ" class="flex-1 px-3 py-2 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl"><button type="button" onclick="addDictItem('categories','newCategoryInput')" class="px-3.5 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl cursor-pointer shrink-0"><i class="fa-solid fa-plus mr-1"></i> Добавить</button></div>
+                                <div id="dictList-categories" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200/80"></div>
+                            </div>
+                            <div>
+                                <label for="newPresetInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Шаблоны типовых неисправностей (быстрые кнопки в форме)</label>
+                                <div class="flex gap-2 mb-2"><input type="text" id="newPresetInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addDictItem('presets','newPresetInput');}" placeholder="Текст шаблона (например, Замена БП 12В)" class="flex-1 px-3 py-2 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl"><button type="button" onclick="addDictItem('presets','newPresetInput')" class="px-3.5 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl cursor-pointer shrink-0"><i class="fa-solid fa-plus mr-1"></i> Добавить</button></div>
+                                <div id="dictList-presets" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200/80"></div>
+                            </div>
+                        </div>
+
+                        <div id="tab-search" class="settings-tab-panel hidden space-y-4">
+                            <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+                                <div><h3 class="text-base font-bold text-slate-800">Настройка графы поиска и фильтров</h3><p class="text-xs text-slate-500 mt-0.5">Выберите, какие поля и фильтры отображать в верхней панели поиска журнала</p></div>
+                                <button type="button" onclick="window.resetSearchFilterSettings()" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer">По умолчанию</button>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                                <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Отображаемые элементы панели поиска</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-solid fa-magnifying-glass text-blue-500 w-4"></i><span>Строка текстового поиска</span></span><input type="checkbox" id="cfgSearchShowText" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-regular fa-calendar-days text-blue-500 w-4"></i><span>Поиск по датам (С и По)</span></span><input type="checkbox" id="cfgSearchShowDateRange" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-solid fa-location-dot text-blue-500 w-4"></i><span>Фильтр по городу</span></span><input type="checkbox" id="cfgSearchShowCity" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-solid fa-tag text-blue-500 w-4"></i><span>Фильтр по статусу</span></span><input type="checkbox" id="cfgSearchShowStatus" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-solid fa-triangle-exclamation text-rose-500 w-4"></i><span>Фильтр по срочности</span></span><input type="checkbox" id="cfgSearchShowUrgency" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-solid fa-wrench text-slate-500 w-4"></i><span>Фильтр по типу работ</span></span><input type="checkbox" id="cfgSearchShowCategory" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-solid fa-user-gear text-indigo-500 w-4"></i><span>Фильтр по мастеру</span></span><input type="checkbox" id="cfgSearchShowMaster" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                    <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200/80 cursor-pointer"><span class="flex items-center gap-2 font-medium text-slate-700"><i class="fa-solid fa-rotate-left text-slate-500 w-4"></i><span>Кнопка сброса фильтров</span></span><input type="checkbox" id="cfgSearchShowReset" onchange="window.previewSearchSettingsFromForm()" class="w-4 h-4 rounded text-blue-600"></label>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                                <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Область текстового поиска и поведение</span>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs sm:text-sm">
+                                    <label class="flex items-center gap-2 cursor-pointer p-2 bg-white rounded-lg border border-slate-200/70"><input type="checkbox" id="cfgSearchScopeNumber" class="rounded text-blue-600"> № заявки</label>
+                                    <label class="flex items-center gap-2 cursor-pointer p-2 bg-white rounded-lg border border-slate-200/70"><input type="checkbox" id="cfgSearchScopeCity" class="rounded text-blue-600"> Город</label>
+                                    <label class="flex items-center gap-2 cursor-pointer p-2 bg-white rounded-lg border border-slate-200/70"><input type="checkbox" id="cfgSearchScopeAddress" class="rounded text-blue-600"> Адрес (улица, дом)</label>
+                                    <label class="flex items-center gap-2 cursor-pointer p-2 bg-white rounded-lg border border-slate-200/70"><input type="checkbox" id="cfgSearchScopeApplicant" class="rounded text-blue-600"> ФИО заявителя</label>
+                                    <label class="flex items-center gap-2 cursor-pointer p-2 bg-white rounded-lg border border-slate-200/70"><input type="checkbox" id="cfgSearchScopePhone" class="rounded text-blue-600"> Телефон</label>
+                                    <label class="flex items-center gap-2 cursor-pointer p-2 bg-white rounded-lg border border-slate-200/70"><input type="checkbox" id="cfgSearchScopeIssue" class="rounded text-blue-600"> Неисправность</label>
+                                </div>
+                                <div class="pt-2 border-t border-slate-200/70 space-y-2">
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700"><input type="checkbox" id="cfgSearchExpandedDefault" class="rounded text-blue-600"><span>Показывать панель поиска развёрнутой при открытии журнала</span></label>
+                                    <div><label for="cfgSearchPlaceholder" class="block text-xs font-semibold text-slate-600 mb-1">Подсказка в строке поиска (placeholder)</label><input type="text" id="cfgSearchPlaceholder" placeholder="Поиск по городу, адресу, ФИО, тел..." class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-display" class="settings-tab-panel hidden space-y-4">
+                            <div class="border-b border-slate-100 pb-3"><h3 class="text-base font-bold text-slate-800">Таблица и колонки</h3><p class="text-xs text-slate-500 mt-0.5">Настройка плотности строк, порядка сортировки и отображаемых столбцов журнала</p></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div><label for="inputRowDensity" class="block text-xs font-semibold text-slate-600 mb-1">Плотность строк таблицы</label><select id="inputRowDensity" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="normal">Стандартная (комфортная)</option><option value="compact">Компактная (больше строк на экране)</option></select></div>
+                                <div><label for="inputSortOrder" class="block text-xs font-semibold text-slate-600 mb-1">Сортировка заявок по умолчанию</label><select id="inputSortOrder" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="number_desc">Сначала новые (по убыванию №)</option><option value="number_asc">По возрастанию № заявки</option><option value="urgency_first">Сначала аварийные и срочные</option></select></div>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-semibold text-slate-600 mb-2">Отображаемые колонки журнала</span>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-sm">
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="number" class="rounded text-blue-600"> № заявки</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="createdAt" class="rounded text-blue-600"> Дата и время</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="city" class="rounded text-blue-600"> Город</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="address" class="rounded text-blue-600"> Адрес</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="applicant" class="rounded text-blue-600"> Заявитель и тел.</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="issue" class="rounded text-blue-600"> Неисправность</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="urgency" class="rounded text-blue-600"> Срочность / Тип</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="master" class="rounded text-blue-600"> Мастер</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" data-col-toggle="status" class="rounded text-blue-600"> Статус</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-sound" class="settings-tab-panel hidden space-y-4">
+                            <div class="border-b border-slate-100 pb-3"><h3 class="text-base font-bold text-slate-800">Звук и контроль заявок</h3><p class="text-xs text-slate-500 mt-0.5">Мелодии оповещения, громкость и интервалы контроля необработанных заявок</p></div>
+                            <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200/80 cursor-pointer">
+                                <div><span class="text-sm font-semibold text-slate-800 block">Звуковые уведомления в браузере</span><span class="text-xs text-slate-500">Сигналы при добавлении, выполнении и просрочке заявок</span></div>
+                                <input type="checkbox" id="modalSoundEnabled" class="w-4 h-4 rounded text-blue-600">
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div><label for="modalSoundTone" class="block text-xs font-semibold text-slate-600 mb-1">Мелодия по умолчанию</label><select id="modalSoundTone" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="bell">Мягкий колокольчик</option><option value="dispatch">Диспетчерский сигнал</option><option value="alarm">Тревожный сигнал</option></select></div>
+                                <div><label for="modalSoundVolume" class="block text-xs font-semibold text-slate-600 mb-1">Громкость сигнала: <span id="volumeValueLabel">80</span>%</label><input type="range" id="modalSoundVolume" min="10" max="100" step="5" oninput="document.getElementById('volumeValueLabel').textContent = this.value" class="w-full accent-blue-600 mt-2 cursor-pointer"></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div><label for="modalReminderInterval" class="block text-xs font-semibold text-slate-600 mb-1">Интервал напоминания (мин)</label><input type="number" id="modalReminderInterval" min="1" max="60" value="2" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+                                <div><label for="modalNewTicketThreshold" class="block text-xs font-semibold text-slate-600 mb-1">Порог «долгой» новой заявки (мин)</label><input type="number" id="modalNewTicketThreshold" min="5" max="480" value="30" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+                            </div>
+                            <div class="flex items-center justify-between pt-2">
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-700"><input type="checkbox" id="modalEmergencyReminder" class="rounded text-blue-600"><span>Включить периодический контроль аварийных и новых заявок</span></label>
+                                <button type="button" onclick="previewModalSound()" class="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg cursor-pointer"><i class="fa-solid fa-play mr-1"></i> Проверить звук</button>
+                            </div>
+                        </div>
+
+                        <div id="tab-maxbot" class="settings-tab-panel hidden space-y-4">
+                            <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-800">Интеграция и полный сценарий диалога чат-бота MAX</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Управление городами, списком поломок, согласием на ПДн и текстами всех шагов</p>
+                                </div>
+                                <span id="maxBotStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Отключён</span>
+                            </div>
+
+                            <label class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 cursor-pointer">
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 block">Приём заявок через чат-бот MAX</span>
+                                    <span class="text-xs text-slate-500">Если выключено, бот отправит сообщение о временной приостановке приёма</span>
+                                </div>
+                                <input type="checkbox" id="cfgMaxBotEnabled" class="w-4 h-4 rounded text-blue-600">
+                            </label>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Подключение к API MAX</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div class="sm:col-span-2">
+                                        <label for="cfgMaxBotToken" class="block text-xs font-semibold text-slate-600 mb-1">Токен бота (Authorization Token) *</label>
+                                        <div class="relative">
+                                            <input type="password" id="cfgMaxBotToken" autocomplete="new-password" placeholder="Вставьте токен, полученный при создании бота в MAX" class="w-full px-3.5 py-2 pr-10 text-sm text-black font-mono bg-white border border-slate-200 rounded-xl">
+                                            <button type="button" onclick="togglePasswordVisibility('cfgMaxBotToken', this)" aria-label="Показать или скрыть токен" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                                <i class="fa-regular fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="cfgMaxBotWebhookUrl" class="block text-xs font-semibold text-slate-600 mb-1">URL обработчика (Webhook)</label>
+                                        <input type="url" id="cfgMaxBotWebhookUrl" placeholder="https://jingria.ru/max_bot.php" class="w-full px-3 py-2 text-sm text-black font-mono bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                    <div>
+                                        <label for="cfgMaxBotDefaultCity" class="block text-xs font-semibold text-slate-600 mb-1">Город по умолчанию</label>
+                                        <input type="text" id="cfgMaxBotDefaultCity" list="citiesDatalist" placeholder="Санкт-Петербург" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 border-t border-slate-200/80 space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <span class="text-xs font-bold text-slate-800 block"><i class="fa-brands fa-vk text-sky-600 mr-1.5"></i>Подключение сообщества ВКонтакте (Callback API 5.199)</span>
+                                            <span class="text-[11px] text-slate-500">Использует те же города, поломки, согласие 152-ФЗ и тексты шагов</span>
+                                        </div>
+                                        <label class="inline-flex items-center gap-2 text-xs font-bold text-sky-700 cursor-pointer bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200">
+                                            <input type="checkbox" id="cfgVkBotEnabled" class="rounded text-sky-600">
+                                            <span>Включить бота ВКонтакте</span>
+                                        </label>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div class="sm:col-span-2">
+                                            <label for="cfgVkBotToken" class="block text-xs font-semibold text-slate-600 mb-1">Ключ доступа сообщества ВК (Community Access Token)</label>
+                                            <div class="relative">
+                                                <input type="password" id="cfgVkBotToken" autocomplete="new-password" placeholder="vk1.a...." class="w-full px-3.5 py-2 pr-10 text-sm text-black font-mono bg-white border border-slate-200 rounded-xl">
+                                                <button type="button" onclick="togglePasswordVisibility('cfgVkBotToken', this)" aria-label="Показать или скрыть токен ВК" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                                    <i class="fa-regular fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label for="cfgVkBotConfirmation" class="block text-xs font-semibold text-slate-600 mb-1">Строка подтверждения сервера (Confirmation)</label>
+                                            <input type="text" id="cfgVkBotConfirmation" placeholder="Например: a1b2c3d4" class="w-full px-3 py-2 text-sm text-black font-mono bg-white border border-slate-200 rounded-xl">
+                                        </div>
+
+                                        <div>
+                                            <label for="cfgVkBotSecret" class="block text-xs font-semibold text-slate-600 mb-1">Секретный ключ Callback API (необязательно)</label>
+                                            <input type="text" id="cfgVkBotSecret" placeholder="Секретный ключ из настроек ВК" class="w-full px-3 py-2 text-sm text-black font-mono bg-white border border-slate-200 rounded-xl">
+                                        </div>
+
+                                        <div>
+                                            <label for="cfgVkBotApplicantSuffix" class="block text-xs font-semibold text-slate-600 mb-1">Метка источника в ФИО для ВК</label>
+                                            <input type="text" id="cfgVkBotApplicantSuffix" value="(VK)" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                        </div>
+
+                                        <div>
+                                            <label for="cfgVkBotCallbackUrl" class="block text-xs font-semibold text-slate-600 mb-1">Адрес сервера для Callback API ВК</label>
+                                            <input type="text" id="cfgVkBotCallbackUrl" readonly class="w-full px-3 py-2 text-sm text-slate-600 font-mono bg-slate-100 border border-slate-200 rounded-xl">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                                    <div id="maxBotWebhookResult" class="text-xs text-slate-500">Статус подписки вебхука не проверялся</div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" onclick="window.maxBotRegisterWebhook()" class="px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                                            <i class="fa-solid fa-link"></i>
+                                            <span>Подключить Webhook</span>
+                                        </button>
+                                        <button type="button" onclick="window.maxBotSaveSettings()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                                            <i class="fa-solid fa-floppy-disk"></i>
+                                            <span>Сохранить настройки бота</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Параметры создаваемой заявки</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label for="cfgMaxBotCategory" class="block text-xs font-semibold text-slate-600 mb-1">Тип работ по умолчанию</label>
+                                        <input type="text" id="cfgMaxBotCategory" value="Текущий ремонт" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                    <div>
+                                        <label for="cfgMaxBotUrgency" class="block text-xs font-semibold text-slate-600 mb-1">Срочность по умолчанию</label>
+                                        <select id="cfgMaxBotUrgency" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                            <option value="Обычная">Обычная</option>
+                                            <option value="Срочная">Срочная</option>
+                                            <option value="Аварийная">Аварийная</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="cfgMaxBotApplicantSuffix" class="block text-xs font-semibold text-slate-600 mb-1">Метка источника в ФИО</label>
+                                        <input type="text" id="cfgMaxBotApplicantSuffix" value="(MAX)" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Согласие на обработку персональных данных (152-ФЗ)</h4>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Показывается перед началом оформления заявки при нажатии «Оставить заявку»</p>
+                                    </div>
+                                    <label class="inline-flex items-center gap-2 text-xs font-bold text-blue-700 cursor-pointer bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+                                        <input type="checkbox" id="cfgMaxBotRequireConsent" checked class="rounded text-blue-600">
+                                        <span>Запрашивать согласие перед заявкой</span>
+                                    </label>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="sm:col-span-2">
+                                        <label for="cfgMaxBotConsentText" class="block text-xs font-semibold text-slate-600 mb-1">Текст запроса согласия на обработку персональных данных</label>
+                                        <textarea id="cfgMaxBotConsentText" rows="3" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></textarea>
+                                    </div>
+                                    <div>
+                                        <label for="cfgMaxBotConsentAcceptBtnText" class="block text-xs font-semibold text-slate-600 mb-1">Текст кнопки согласия</label>
+                                        <input type="text" id="cfgMaxBotConsentAcceptBtnText" value="✅ Согласен на обработку ПДн" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                    <div>
+                                        <label for="cfgMaxBotConsentDeclineBtnText" class="block text-xs font-semibold text-slate-600 mb-1">Текст кнопки отказа</label>
+                                        <input type="text" id="cfgMaxBotConsentDeclineBtnText" value="🚫 Не согласен" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="cfgMaxBotConsentDeclinedText" class="block text-xs font-semibold text-slate-600 mb-1">Ответ бота, если жилец отказался от обработки ПДн</label>
+                                        <input type="text" id="cfgMaxBotConsentDeclinedText" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">4. Города и типовые поломки для кнопок в боте</h4>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Добавляйте или удаляйте города и варианты неисправностей, которые бот покажет кнопками</p>
+                                    </div>
+                                    <button type="button" onclick="window.maxBotImportJournalCities()" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 rounded-lg transition cursor-pointer">
+                                        <i class="fa-solid fa-download mr-1"></i>Загрузить города из журнала
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-city text-blue-600 mr-1"></i>Города в кнопках бота</span>
+                                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 cursor-pointer">
+                                                <input type="checkbox" id="cfgMaxBotUseCityButtons" checked class="rounded text-blue-600">
+                                                <span>Показывать кнопками</span>
+                                            </label>
+                                        </div>
+                                        <div class="flex gap-1.5">
+                                            <input type="text" id="maxBotNewCityInput" onkeydown="if(event.key==='Enter'){event.preventDefault();window.maxBotAddCity();}" placeholder="Введите город..." class="flex-1 px-3 py-1.5 text-xs text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                            <button type="button" onclick="window.maxBotAddCity()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-lg cursor-pointer shrink-0">
+                                                <i class="fa-solid fa-plus mr-1"></i>Добавить
+                                            </button>
+                                        </div>
+                                        <div id="maxBotCitiesChips" class="flex flex-wrap gap-1.5 min-h-[44px] max-h-40 overflow-y-auto p-2 bg-slate-50 rounded-lg border border-slate-200/70"></div>
+                                        <p class="text-[10px] text-slate-400">Если список пуст, бот автоматически возьмёт города из общего справочника журнала.</p>
+                                    </div>
+
+                                    <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-screwdriver-wrench text-amber-600 mr-1"></i>Типовые поломки в кнопках бота</span>
+                                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 cursor-pointer">
+                                                <input type="checkbox" id="cfgMaxBotUseIssueButtons" checked class="rounded text-blue-600">
+                                                <span>Показывать кнопками</span>
+                                            </label>
+                                        </div>
+                                        <div class="flex gap-1.5">
+                                            <input type="text" id="maxBotNewIssueInput" onkeydown="if(event.key==='Enter'){event.preventDefault();window.maxBotAddIssue();}" placeholder="Например: Не читает ключ" class="flex-1 px-3 py-1.5 text-xs text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                            <button type="button" onclick="window.maxBotAddIssue()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-lg cursor-pointer shrink-0">
+                                                <i class="fa-solid fa-plus mr-1"></i>Добавить
+                                            </button>
+                                        </div>
+                                        <div id="maxBotIssuesChips" class="flex flex-wrap gap-1.5 min-h-[44px] max-h-40 overflow-y-auto p-2 bg-slate-50 rounded-lg border border-slate-200/70"></div>
+                                        <p class="text-[10px] text-slate-400">Жилец сможет выбрать поломку кнопкой или написать свой вариант текстом.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">5. Конструктор текстов всех шагов диалога</h4>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Переменные: <code>{name}</code>, <code>{city}</code>, <code>{street}</code>, <code>{house}</code>, <code>{entrance}</code>, <code>{apartment}</code>, <code>{phone}</code>, <code>{issue}</code>, <code>{number}</code></p>
+                                    </div>
+                                    <button type="button" onclick="window.maxBotResetDialogDefaults()" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg transition cursor-pointer">
+                                        <i class="fa-solid fa-rotate-left mr-1"></i>Сбросить тексты диалога
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div class="sm:col-span-2">
+                                        <label for="cfgMaxBotWelcomeText" class="block text-xs font-semibold text-slate-600 mb-1">Приветственное сообщение (/start)</label>
+                                        <textarea id="cfgMaxBotWelcomeText" rows="2" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></textarea>
+                                    </div>
+
+                                    <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <div>
+                                            <label for="cfgMaxBotStartBtnText" class="block text-xs font-semibold text-slate-600 mb-1">Кнопка при старте (/start)</label>
+                                            <input type="text" id="cfgMaxBotStartBtnText" value="📝 Оставить заявку" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                        </div>
+
+                                        <div>
+                                            <label for="cfgMaxBotNewAfterBtnText" class="block text-xs font-semibold text-slate-600 mb-1">Кнопка после отправки заявки</label>
+                                            <input type="text" id="cfgMaxBotNewAfterBtnText" value="📝 Оставить новую заявку" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                        </div>
+
+                                        <div>
+                                            <label for="cfgMaxBotCancelBtnText" class="block text-xs font-semibold text-slate-600 mb-1">Текст кнопки отмены</label>
+                                            <input type="text" id="cfgMaxBotCancelBtnText" value="❌ Отмена" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotStepCityText" class="block text-xs font-bold text-slate-700">Шаг 1 — Запрос города</label>
+                                        <input type="text" id="cfgMaxBotStepCityText" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotStepStreetText" class="block text-xs font-bold text-slate-700">Шаг 2 — Запрос улицы</label>
+                                        <input type="text" id="cfgMaxBotStepStreetText" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotStepHouseText" class="block text-xs font-bold text-slate-700">Шаг 3 — Запрос номера дома</label>
+                                        <input type="text" id="cfgMaxBotStepHouseText" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotStepEntranceAptText" class="block text-xs font-bold text-slate-700">Шаг 4 — Запрос подъезда и квартиры</label>
+                                        <input type="text" id="cfgMaxBotStepEntranceAptText" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotStepPhoneText" class="block text-xs font-bold text-slate-700">Шаг 5 — Запрос телефона</label>
+                                        <input type="text" id="cfgMaxBotStepPhoneText" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotStepIssueText" class="block text-xs font-bold text-slate-700">Шаг 6 — Запрос неисправности</label>
+                                        <input type="text" id="cfgMaxBotStepIssueText" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotOtherIssueBtnText" class="block text-xs font-bold text-slate-700">Кнопка «Другая проблема»</label>
+                                        <input type="text" id="cfgMaxBotOtherIssueBtnText" value="✍️ Другая проблема" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="sm:col-span-2 bg-white p-3 rounded-xl border border-slate-200/80 space-y-1.5">
+                                        <label for="cfgMaxBotCustomIssuePromptText" class="block text-xs font-bold text-slate-700">Запрос краткого описания при выборе «Другая проблема»</label>
+                                        <input type="text" id="cfgMaxBotCustomIssuePromptText" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg">
+                                    </div>
+
+                                    <div class="sm:col-span-2 bg-white p-3 rounded-xl border border-slate-200/80 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <label for="cfgMaxBotConfirmText" class="text-xs font-bold text-slate-700">Шаг 7 — Предпросмотр и подтверждение заявки перед отправкой</label>
+                                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 cursor-pointer">
+                                                <input type="checkbox" id="cfgMaxBotRequireConfirm" checked class="rounded text-emerald-600">
+                                                <span>Запрашивать подтверждение</span>
+                                            </label>
+                                        </div>
+                                        <textarea id="cfgMaxBotConfirmText" rows="4" class="w-full px-3 py-1.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-lg"></textarea>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="cfgMaxBotSuccessText" class="block text-xs font-semibold text-slate-600 mb-1">Финальное сообщение после регистрации заявки</label>
+                                        <textarea id="cfgMaxBotSuccessText" rows="4" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></textarea>
+                                    </div>
+
+                                    <div>
+                                        <label for="cfgMaxBotCancelText" class="block text-xs font-semibold text-slate-600 mb-1">Сообщение при отмене диалога</label>
+                                        <input type="text" id="cfgMaxBotCancelText" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+
+                                    <div>
+                                        <label for="cfgMaxBotDisabledText" class="block text-xs font-semibold text-slate-600 mb-1">Сообщение, когда приём через бот отключён</label>
+                                        <input type="text" id="cfgMaxBotDisabledText" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl">
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end pt-2 border-t border-slate-200/70">
+                                    <button type="button" onclick="window.maxBotSaveSettings()" class="px-5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                                        <i class="fa-solid fa-floppy-disk"></i>
+                                        <span>Сохранить все настройки чат-бота</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-access" class="settings-tab-panel hidden space-y-4">
+                            <div class="border-b border-slate-100 pb-3"><h3 class="text-base font-bold text-slate-800">Доступ, роли и права по городам</h3><p class="text-xs text-slate-500 mt-0.5">Управление учётными записями сотрудников и разграничение видимости городов и полей</p></div>
+                            <div id="adminLockBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-amber-800">
+                                <i class="fa-solid fa-lock text-amber-600 mt-0.5 text-sm"></i>
+                                <div><strong class="block text-sm text-amber-900">Режим просмотра (нет прав администратора)</strong><span>Управление учётными записями, паролями и доступом менеджеров к городам доступно только администратору (<strong id="adminLoginHint">Dimon</strong>).</span></div>
+                            </div>
+                            <div id="adminControlsWrapper" class="space-y-4">
+                                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
+                                    <div class="flex items-center justify-between"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Учётная запись главного администратора</h3><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700">Видит все города • Полный доступ</span></div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div><label for="inputAdminLogin" class="block text-xs font-semibold text-slate-600 mb-1">Логин администратора</label><input type="text" id="inputAdminLogin" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl font-semibold"></div>
+                                        <div>
+                                            <label for="inputAdminPassword" class="block text-xs font-semibold text-slate-600 mb-1">Пароль администратора</label>
+                                            <div class="relative"><input type="password" id="inputAdminPassword" class="w-full px-3 py-2 pr-9 text-sm text-black bg-white border border-slate-200 rounded-xl font-mono"><button type="button" onclick="togglePasswordVisibility('inputAdminPassword', this)" aria-label="Показать или скрыть пароль администратора" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-regular fa-eye"></i></button></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-blue-50/50 p-3.5 rounded-xl border border-blue-200/70 space-y-2.5">
+                                    <div class="flex items-center justify-between"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Добавить менеджера / сотрудника</h3><span class="text-[11px] text-slate-500">Админ всегда видит все города и колонки</span></div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                        <div class="sm:col-span-4"><label for="newUserLoginInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Логин для входа *</label><input type="text" id="newUserLoginInput" placeholder="Напр.: sokolov" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></div>
+                                        <div class="sm:col-span-4"><label for="newUserPassInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Пароль *</label><input type="text" id="newUserPassInput" placeholder="Пароль сотрудника" class="w-full px-3 py-2 text-sm text-black bg-white border border-slate-200 rounded-xl"></div>
+                                        <div class="sm:col-span-4"><label for="newUserRoleInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Роль</label><select id="newUserRoleInput" onchange="toggleNewUserCitiesBlock()" class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-xl"><option value="dispatcher">Менеджер / Диспетчер</option><option value="master">Мастер</option><option value="admin">Администратор (все города)</option></select></div>
+                                    </div>
+                                    <div class="bg-white/90 p-2.5 rounded-xl border border-blue-200/70">
+                                        <label for="newUserMasterNameInput" class="block text-[11px] font-semibold text-slate-700 mb-1"><i class="fa-solid fa-user-gear text-amber-600 mr-1"></i>Фамилия / ФИО мастера</label>
+                                        <div class="flex flex-col sm:flex-row gap-2">
+                                            <select id="newUserMasterSelect" aria-label="Выбрать мастера из справочника" onchange="if(this.value) document.getElementById('newUserMasterNameInput').value = this.value;" class="sm:w-1/2 px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium"><option value="">— Выбрать из справочника мастеров —</option></select>
+                                            <input type="text" id="newUserMasterNameInput" list="mastersDatalist" placeholder="Или введите фамилию / ФИО" class="sm:w-1/2 px-3 py-2 text-xs text-black bg-slate-50 focus:bg-white border border-slate-200 rounded-xl">
+                                        </div>
+                                    </div>
+                                    <div id="newUserCitiesWrapper" class="pt-1 space-y-2">
+                                        <div class="flex items-center justify-between mb-1"><span class="text-xs font-semibold text-slate-600">Разрешённые города:</span><label class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 cursor-pointer"><input type="checkbox" id="newUserAllCitiesCheckbox" onchange="toggleNewUserAllCities(this.checked)" class="rounded text-blue-600"><span>Разрешить все города</span></label></div>
+                                        <div id="newUserCitiesCheckboxes" class="flex flex-wrap gap-1.5 p-2 bg-white rounded-xl border border-slate-200/80 max-h-28 overflow-y-auto"></div>
+                                    </div>
+                                    <div class="flex justify-end pt-1"><button type="button" onclick="addSharedUserAccount()" class="px-4 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl cursor-pointer"><i class="fa-solid fa-user-plus mr-1"></i> Добавить сотрудника</button></div>
+                                </div>
+                                <div><span class="block text-xs font-semibold text-slate-600 mb-1.5">Сотрудники и персональная карточка видимости</span><div id="sharedUsersList" class="space-y-2.5 max-h-80 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200/80"></div></div>
+                                <div class="pt-2 border-t border-slate-100 space-y-2">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Права и ограничения сотрудников</h3>
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700"><input type="checkbox" id="inputRequireLoginGate" class="rounded border-slate-300 text-blue-600"><span>Требовать вход по логину и паролю при открытии журнала</span></label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700"><input type="checkbox" id="inputRestrictSettingsToAdmin" class="rounded border-slate-300 text-blue-600"><span>Разрешить изменение настроек журнала и удаление заявок только администратору</span></label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-700"><input type="checkbox" id="inputRequireAuthForLocal" class="rounded border-slate-300 text-blue-600"><span>Синхронизировать карточки прав пользователей в облаке автоматически</span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                        <button type="button" onclick="resetAllSettingsToDefaults()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl cursor-pointer"><i class="fa-solid fa-rotate-left mr-1"></i> Сбросить настройки по умолчанию</button>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeOrgSettingsModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Отмена</button>
+                            <button type="submit" id="saveAllSettingsBtn" class="px-5 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl cursor-pointer">Сохранить все настройки</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модалка: Подтверждение -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[70] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-5">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div>
+                    <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Подтвердите действие</h3>
+                    <p id="confirmMessage" class="text-sm text-slate-600 mt-1">Вы уверены, что хотите удалить эту запись?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Отмена</button>
+                <button type="button" id="confirmActionBtn" class="px-4 py-2 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl cursor-pointer">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Корзина -->
+    <div id="trashModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-base"><i class="fa-solid fa-trash-can"></i></span>
+                    <div><h2 class="text-base font-bold text-slate-800">Корзина удалённых заявок</h2><p class="text-xs text-slate-500">Заявки хранятся в корзине <strong>30 дней</strong>, после чего удаляются автоматически</p></div>
+                </div>
+                <button type="button" onclick="closeTrashModal()" aria-label="Закрыть корзину" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="px-5 py-3 bg-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div class="relative flex-1 min-w-[220px]"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i><input type="text" id="trashSearchInput" aria-label="Поиск в корзине" oninput="renderTrashList()" placeholder="Поиск в корзине по №, городу, адресу или ФИО..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl"></div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="restoreAllTrashBtn" onclick="restoreAllFromTrash()" class="hidden px-3 py-2 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl transition cursor-pointer"><i class="fa-solid fa-rotate-left mr-1"></i> Восстановить все</button>
+                    <button type="button" id="emptyTrashBtn" onclick="confirmEmptyTrash()" class="hidden px-3 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl transition cursor-pointer"><i class="fa-solid fa-fire mr-1"></i> Очистить корзину</button>
+                </div>
+            </div>
+            <div id="trashListContainer" class="p-5 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/50"></div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
+                <span id="trashFooterInfo">В корзине: 0 заявок</span>
+                <button type="button" onclick="closeTrashModal()" class="px-4 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition cursor-pointer">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Облачное хранилище (Файловый менеджер) -->
+    <div id="cloudStorageModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl overflow-hidden flex flex-col h-[90vh] max-h-[820px]">
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-400 flex items-center justify-center text-base">
+                        <i class="fa-solid fa-folder-tree"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-base font-bold leading-tight">Файловый менеджер «Ингрия»</h2>
+                        <p class="text-[11px] text-slate-400">Облачное хранилище документов, актов, фотоотчётов и архивов</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCloudStorageModal()" aria-label="Закрыть облачное хранилище" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="cloudManagerCreateFolder()" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                        <i class="fa-solid fa-folder-plus text-amber-500"></i>
+                        <span>Новая папка</span>
+                    </button>
+
+                    <label class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Загрузить файлы</span>
+                        <input type="file" id="cloudFileInput" multiple onchange="cloudManagerUploadFiles(event)" class="hidden">
+                    </label>
+
+                    <input type="text" id="cloudAttachTicketId" aria-label="Привязка к № заявки" placeholder="№ заявки (опц.)" title="Укажите номер заявки, чтобы привязать загружаемые файлы" class="w-32 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+                    <div class="relative flex-1 sm:w-52">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                        <input type="text" id="cloudSearchInput" aria-label="Поиск в файловом менеджере" oninput="cloudManagerRender()" placeholder="Поиск папок и файлов..." class="w-full pl-7 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+                    </div>
+
+                    <select id="cloudSortSelect" aria-label="Сортировка" onchange="cloudManagerRender()" class="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 cursor-pointer">
+                        <option value="name_asc">По имени (А–Я)</option>
+                        <option value="date_desc">Сначала новые</option>
+                        <option value="size_desc">По размеру</option>
+                    </select>
+
+                    <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
+                        <button type="button" id="cloudViewGridBtn" onclick="cloudManagerSetView('grid')" title="Плитка" class="px-2.5 py-1 text-xs rounded-lg bg-blue-600 text-white transition cursor-pointer">
+                            <i class="fa-solid fa-grip"></i>
+                        </button>
+                        <button type="button" id="cloudViewListBtn" onclick="cloudManagerSetView('list')" title="Таблица / Список" class="px-2.5 py-1 text-xs rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                            <i class="fa-solid fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 py-2 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 text-xs shrink-0">
+                <div id="cloudBreadcrumbs" class="flex items-center flex-wrap gap-1 text-slate-600 overflow-x-auto"></div>
+                <button type="button" id="cloudUpFolderBtn" onclick="cloudManagerGoUp()" class="hidden px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-level-up-alt mr-1"></i>Наверх
+                </button>
+            </div>
+
+            <div class="flex-1 flex min-h-0 overflow-hidden">
+                <aside class="hidden md:flex w-52 bg-slate-50/80 border-r border-slate-200 p-3 flex-col justify-between shrink-0">
+                    <div class="space-y-1">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2.5 pb-1">Разделы</div>
+                        <button type="button" onclick="cloudManagerOpenFolder('root')" data-cloud-nav="root" class="cloud-nav-btn w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold rounded-xl bg-blue-50 text-blue-700 cursor-pointer text-left">
+                            <i class="fa-solid fa-hard-drive w-4 text-center"></i>
+                            <span>Все файлы</span>
+                        </button>
+                        <button type="button" onclick="cloudManagerOpenFolder('folder_acts')" data-cloud-nav="folder_acts" class="cloud-nav-btn w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200/60 rounded-xl cursor-pointer text-left">
+                            <i class="fa-solid fa-file-contract text-amber-500 w-4 text-center"></i>
+                            <span>Акты и договоры</span>
+                        </button>
+                        <button type="button" onclick="cloudManagerOpenFolder('folder_photos')" data-cloud-nav="folder_photos" class="cloud-nav-btn w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200/60 rounded-xl cursor-pointer text-left">
+                            <i class="fa-solid fa-images text-emerald-500 w-4 text-center"></i>
+                            <span>Фотоотчёты</span>
+                        </button>
+                        <button type="button" onclick="cloudManagerOpenFolder('folder_archives')" data-cloud-nav="folder_archives" class="cloud-nav-btn w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200/60 rounded-xl cursor-pointer text-left">
+                            <i class="fa-solid fa-box-archive text-indigo-500 w-4 text-center"></i>
+                            <span>Архив заявок</span>
+                        </button>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-xl border border-slate-200/90 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-semibold text-slate-600">Хранилище</span>
+                            <span id="cloudQuotaPercent" class="font-mono font-bold text-sky-700">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="cloudQuotaBar" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div id="cloudQuotaSummary" class="text-[10px] text-slate-500">0 МБ из 10,00 ГБ</div>
+                    </div>
+                </aside>
+
+                <div id="cloudDropZone"
+                     ondragover="event.preventDefault(); this.classList.add('ring-2','ring-blue-500','bg-blue-50/40');"
+                     ondragleave="this.classList.remove('ring-2','ring-blue-500','bg-blue-50/40');"
+                     ondrop="cloudManagerHandleDrop(event)"
+                     class="flex-1 p-4 overflow-y-auto bg-slate-50/30 transition-all">
+                    <div id="cloudFilesList"></div>
+                </div>
+            </div>
+
+            <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
+                <span id="cloudFilesCountInfo">Папок: 0 • Файлов: 0</span>
+                <div class="flex items-center gap-2">
+                    <span class="hidden sm:inline text-[11px] text-slate-400">Перетащите файлы мышью для загрузки</span>
+                    <button type="button" onclick="closeCloudStorageModal()" class="px-4 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition cursor-pointer">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран входа -->
+    <div id="authGateOverlay" class="fixed inset-0 z-[60] bg-slate-900 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-6 py-5 bg-slate-900 text-white flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shrink-0"><i class="fa-solid fa-lock text-lg"></i></div>
+                <div><h2 class="text-base font-bold">Журнал заявок «Ингрия»</h2><p class="text-xs text-slate-400">Автономный вход в журнал по логину и паролю</p></div>
+            </div>
+            <form onsubmit="submitAuthGateLogin(event)" autocomplete="off" class="p-6 space-y-4">
+                <div>
+                    <label for="gateLoginInput" class="block text-xs font-semibold text-slate-600 mb-1">Логин *</label>
+                    <input type="text" id="gateLoginInput" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите логин" class="w-full px-3.5 py-2.5 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label for="gatePasswordInput" class="block text-xs font-semibold text-slate-600 mb-1">Пароль *</label>
+                    <div class="relative">
+                        <input type="password" id="gatePasswordInput" required autocomplete="new-password" placeholder="Введите пароль" class="w-full px-3.5 py-2.5 pr-10 text-sm text-black bg-slate-50 border border-slate-200 rounded-xl">
+                        <button type="button" onclick="togglePasswordVisibility('gatePasswordInput', this)" aria-label="Показать или скрыть пароль" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <label for="gateWorkspaceInput" class="block text-xs font-semibold text-slate-600 mb-1">Код базы журнала *</label>
+                    <input type="text" id="gateWorkspaceInput" required value="INGRIA-MAIN" autocomplete="off" class="w-full px-3.5 py-2.5 text-sm text-black font-mono uppercase bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <button type="submit" id="gateSubmitBtn" class="w-full py-2.5 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-right-to-bracket"></i><span>Войти в журнал</span></button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app-shell.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/ui-core.js"></script>
+    <script src="js/ui-table.js"></script>
+    <script src="js/ui-tickets.js"></script>
+    <script src="js/ui-settings.js"></script>
+    <script src="js/ui-init.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/export-period.js"></script>
+    <script src="js/cloud-manager.js"></script>
+    <script src="js/max-bot-settings.js"></script>
+</body>
+</html>

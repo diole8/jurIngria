@@ -1,0 +1,169 @@
+/* Базовые стили и типографика */
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+/* Плавные скроллбары */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Подсветка новой непросмотренной заявки */
+@keyframes unseenPulse {
+    0%, 100% {
+        background-color: rgba(254, 240, 138, 0.78);
+    }
+    50% {
+        background-color: rgba(254, 249, 195, 0.96);
+    }
+}
+
+tr.unseen-ticket-row {
+    background-color: rgba(254, 240, 138, 0.85) !important;
+    border-left: 4px solid #f59e0b !important;
+    animation: unseenPulse 2.6s ease-in-out infinite;
+}
+
+tr.unseen-ticket-row:hover {
+    background-color: rgba(253, 224, 71, 0.65) !important;
+}
+
+/* Умещаем всю таблицу в ширину экрана без горизонтального скролла */
+.journal-table {
+    table-layout: auto;
+    width: 100%;
+}
+
+.journal-table th,
+.journal-table td {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    word-break: break-word;
+}
+
+/* Селект статуса в строке таблицы — чтобы слово «Выполнена» влезало целиком */
+.journal-table select {
+    padding-left: 0.45rem !important;
+    padding-right: 1.35rem !important;
+    font-size: 0.75rem !important;
+    max-width: 132px;
+}
+
+/* Компактные кнопки в колонке «Действия» */
+.journal-table td:last-child {
+    white-space: nowrap;
+}
+.journal-table td:last-child button {
+    padding: 0.3rem 0.4rem !important;
+}
+
+/* Настройки печати A4 Landscape (превращение в бумажный бланк) */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm 12mm;
+    }
+
+    body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 9pt !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        overflow: visible !important;
+    }
+
+    #desktopTableSection {
+        display: block !important;
+        overflow: visible !important;
+    }
+
+    #mobileCardsSection {
+        display: none !important;
+    }
+
+    table.journal-table {
+        display: table !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 8.5pt !important;
+    }
+
+    table.journal-table thead {
+        display: table-header-group !important;
+    }
+
+    table.journal-table tbody {
+        display: table-row-group !important;
+    }
+
+    table.journal-table tr {
+        display: table-row !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    table.journal-table th,
+    table.journal-table td {
+        display: table-cell !important;
+        border: 1px solid #334155 !important;
+        padding: 4px 6px !important;
+        color: #000000 !important;
+        background-color: transparent !important;
+    }
+
+    table.journal-table th.hidden,
+    table.journal-table td.hidden,
+    table.journal-table th.no-print,
+    table.journal-table td.no-print {
+        display: none !important;
+    }
+
+    table.journal-table thead th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700 !important;
+    }
+
+    .print-badge {
+        border: none !important;
+        padding: 0 !important;
+        background: none !important;
+        font-weight: 600 !important;
+    }
+}

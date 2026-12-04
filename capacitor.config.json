@@ -1,0 +1,20 @@
+{
+  "appId": "ru.jingria.app",
+  "appName": "Ингрия",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "jingria.ru",
+      "*.jingria.ru"
+    ]
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#dc2626",
+      "sound": "default"
+    }
+  }
+}
